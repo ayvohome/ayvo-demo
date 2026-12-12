@@ -1,1 +1,1 @@
-{"name":"ayvo","private":true,"version":"3.4.0","type":"module","engines":{"node":">=24.14.0"},"scripts":{"start":"node --env-file-if-exists=.env server.mjs","test":"node --test test/*.test.mjs","backup":"node backup.mjs","release":"node release.mjs"}}
+{"name":"ayvo","private":true,"version":"3.4.0","type":"module","engines":{"node":">=24.14.0"},"scripts":{"start":"node index.js","test":"node --test test/*.test.mjs","backup":"node backup.mjs","release":"node release.mjs"},"main":"index.js"}
