@@ -1,0 +1,22 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ayvo · Server</title>
+<style>*{box-sizing:border-box}body{font:16px system-ui;color:#172131;background:#10141e;margin:0;padding:4vw}main{max-width:950px;margin:auto;background:linear-gradient(130deg,#bce5fd,#ecebf5);padding:clamp(18px,4vw,48px);border-radius:34px}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.06em;margin:28px 0}form,section{display:flex;flex-wrap:wrap;gap:12px}input,button,article{background:#ffffff87;color:inherit;padding:15px 20px;border-radius:26px;border:0;font:inherit;min-width:0}input{flex:1 1 215px}button{background:#151c27;color:white;cursor:pointer}article{flex:1 1 210px;padding:24px}strong{display:block;font-size:26px;letter-spacing:-.04em;margin-top:18px}a{color:inherit;float:right}p{font-size:14px}footer{margin-top:24px;background:#151c27;color:white;padding:22px;border-radius:25px}li{margin:8px 0}</style>
+<main><a href="/">Zur App ↗</a><b>Ayvo</b><h1>Serverübersicht</h1>
+<form><input aria-label="Admin Token" type="password" placeholder="Admin Token" required autocomplete="off"><button>Aktualisieren</button></form>
+<p role="status">Die Übersicht enthält keine Profildaten.</p><section></section>
+<footer>Aktuelle Version <span></span><ul></ul></footer></main>
+<script>
+const $=q=>document.querySelector(q)
+$('form').onsubmit=async e=>{
+ e.preventDefault();$('section').replaceChildren()
+ try{
+ const r=await fetch('/api/admin',{headers:{Authorization:'Bearer '+$('input').value}})
+ if(!r.ok)throw Error()
+ const x=await r.json()
+ for(const [label,value] of Object.entries({'Konten':x.accounts,'Gültige Sitzungen':x.sessions,'Datenbank':(x.bytes/1048576).toFixed(2)+' MB','Serverversion':x.version,'Laufzeit':Math.floor(x.uptime/60)+' Min.','Letzte Speicherung':x.last?new Date(x.last).toLocaleString('de-DE'):'Noch keine'})){
+ const node=document.createElement('article'),number=document.createElement('strong');node.textContent=label;number.textContent=value;node.append(number);$('section').append(node)}
+ $('p').textContent='Stand um '+new Date().toLocaleTimeString('de-DE')
+ }catch{$('p').textContent='Zugriff fehlgeschlagen. Token und Server prüfen.'}
+ $('input').value=''
+}
+fetch('/version.json').then(r=>r.json()).then(v=>{$('span').textContent=v.version;for(const note of v.notes){const li=document.createElement('li');li.textContent=note;$('ul').append(li)}})
+</script></html>

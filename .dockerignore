@@ -1,0 +1,7 @@
+*
+!public/
+!public/**
+!server.mjs
+!backup.mjs
+!package.json
+!delete-account.mjs

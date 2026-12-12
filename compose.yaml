@@ -1,0 +1,33 @@
+name: ayvo
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      ORIGIN: https://${DOMAIN:?DOMAIN fehlt}
+      TRUST_CADDY: "1"
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?ADMIN_TOKEN fehlt}
+      INVITE_CODE: ${INVITE_CODE:-}
+      REGISTRATION: ${REGISTRATION:-open}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+    volumes:
+      - ayvo_data:/data
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN fehlt}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+volumes:
+  ayvo_data:
+  certificates:
+  caddy_config:
