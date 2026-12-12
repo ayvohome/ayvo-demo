@@ -47,6 +47,10 @@ Ayvo fragt die Berechtigungen identify und email ab. Ein neues Konto braucht ein
 
 Optional. Lege in der Google Cloud Console eine OAuth Client-ID vom Typ Webanwendung an. Trage als autorisierte JavaScript-Quelle die eigene Adresse ein, etwa https://app.ayvo-home.eu, und als Weiterleitungs-URI https://app.ayvo-home.eu/api/google/callback. Lokal zusätzlich http://localhost:3000 und http://localhost:3000/api/google/callback. Setze GOOGLE_CLIENT_ID und GOOGLE_CLIENT_SECRET in .env. Dann erscheint „Mit Google anmelden“, und Gmail im Mail-Bereich nutzt diese Client-ID, ohne dass Nutzer eine eigene eintragen. Für die Anmeldung muss der Zustimmungsbildschirm veröffentlicht sein. Gmail-Zugriff für alle braucht zusätzlich die Prüfung durch Google, bis dahin nur für eingetragene Testnutzer.
 
+## KI im Chat
+
+Angemeldete Nutzer bekommen im Chat und in Ayvo Live Antworten von PrimAI (prim-ai.netlify.app), solange weder Browser-KI noch ein eigenes Ollama eingeschaltet ist. Die Anfragen laufen über /api/ai auf dem eigenen Server, höchstens 15 pro Minute und Konto. Gerätebefehle und Gerätefragen beantwortet Ayvo weiter lokal. PrimAI ignoriert eigene System-Anweisungen und nennt sich selbst PrimAi-V. Eine andere Adresse im gleichen Format setzt AI_URL. Die Demo nutzt weiter die lokalen Regeln.
+
 ## Stimme für Ayvo Live
 
 Mit ELEVENLABS_API_KEY in .env spricht Ayvo Live angemeldeten Nutzern mit einer ElevenLabs-Stimme. Der Schlüssel bleibt auf dem Server. Standard ist die Stimme Eric, eine andere wählt ELEVENLABS_VOICE_ID. Pro Konto sind höchstens 15 Antworten je Minute möglich. Fällt ElevenLabs aus oder ist kein Schlüssel gesetzt, spricht die Browser-Stimme. Die Demo nutzt immer die Browser-Stimme.

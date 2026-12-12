@@ -128,6 +128,19 @@ const server=http.createServer(async(req,res)=>{
  if(env.APP_API_KEY)fetch((env.APP_API_URL||'https://team.ayvo-home.eu/api/app')+(event?'/event':'/heartbeat'),{method:'POST',headers:{authorization:'Bearer '+env.APP_API_KEY,'content-type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(10000)}).catch(e=>console.error('Team-API',e.name))
  return send({ok:true})
  }
+ if(path==='/api/ai'&&method==='POST'){
+ // PrimAI als Chat-KI: nur mit Konto und Limit, Antwort-Stream wird hier zu einem Text zusammengesetzt
+ const {messages}=await body(req,256*1024),u=account()
+ if(!u)fail(401,'Bitte anmelden.')
+ throttle('ai:'+u.id)
+ if(!Array.isArray(messages)||!messages.length||messages.length>30||messages.some(m=>!['user','assistant'].includes(m?.role)||typeof m.content!=='string'||m.content.length>12000))fail(400,'Ungültige Anfrage')
+ const r=await fetch(env.AI_URL||'https://prim-ai.netlify.app/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:messages.map(m=>({role:m.role,content:m.content}))}),signal:AbortSignal.timeout(90000)})
+ if(!r.ok){console.error('PrimAI',r.status);fail(502,'KI gerade nicht erreichbar.')}
+ let text=''
+ for(const line of (await r.text()).split('\n'))if(line.startsWith('data: {'))try{const e=JSON.parse(line.slice(6));if(e.type==='TEXT_MESSAGE_CONTENT')text+=e.delta||''}catch{}
+ if(!text.trim())fail(502,'Leere KI-Antwort.')
+ return send({text:text.trim()})
+ }
  if(path==='/api/voice'&&method==='POST'){
  // ElevenLabs-Stimme für Ayvo Live: nur mit Konto und Limit, damit niemand die Credits verbraucht
  const {text}=await body(req,8192),u=account()

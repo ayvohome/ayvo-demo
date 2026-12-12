@@ -13,7 +13,7 @@ test('Konten, Rechte, SQLite, Updates, Backup und Neustart',async t=>{
  const dir=mkdtempSync('./qa-'),port=32000+Math.floor(Math.random()*9000),base='http://127.0.0.1:'+port,admin=randomBytes(32).toString('hex')
  const env={...process.env,PORT:port,ORIGIN:base,DATA_DIR:dir,ADMIN_TOKEN:admin,INVITE_CODE:'test',REGISTRATION:'open',HOST:'127.0.0.1',DISCORD_CLIENT_ID:'1',DISCORD_CLIENT_SECRET:'s',GOOGLE_CLIENT_ID:'g',GOOGLE_CLIENT_SECRET:'s',APP_API_KEY:'k',APP_API_URL:'http://127.0.0.1:'+teamServer.address().port}
  // Discord und Google nachgebaut: Code wird zur Nutzer-ID, E-Mail ist ID@example.org
- const fake='data:text/javascript,'+encodeURIComponent(`const real=fetch;globalThis.fetch=async(u,o)=>{u=String(u);if(!['https://discord.com/','https://oauth2.googleapis.com/','https://openidconnect.googleapis.com/'].some(p=>u.startsWith(p)))return real(u,o);if(u.endsWith('/token'))return Response.json({access_token:o.body.get('code')});const id=o.headers.authorization.slice(7);return Response.json({id,sub:id,username:'disco',name:'G',email:id+'@example.org',verified:true,email_verified:true})}`)
+ const fake='data:text/javascript,'+encodeURIComponent(`const real=fetch;globalThis.fetch=async(u,o)=>{u=String(u);if(u.startsWith('https://prim-ai.netlify.app/'))return new Response(['Hal','lo'].map(d=>'data: '+JSON.stringify({type:'TEXT_MESSAGE_CONTENT',delta:d})).join(String.fromCharCode(10))+String.fromCharCode(10)+'data: [DONE]');if(!['https://discord.com/','https://oauth2.googleapis.com/','https://openidconnect.googleapis.com/'].some(p=>u.startsWith(p)))return real(u,o);if(u.endsWith('/token'))return Response.json({access_token:o.body.get('code')});const id=o.headers.authorization.slice(7);return Response.json({id,sub:id,username:'disco',name:'G',email:id+'@example.org',verified:true,email_verified:true})}`)
  let child
  async function start(){child=spawn(process.execPath,['--import',fake,'server.mjs'],{env,stdio:['ignore','pipe','inherit']});await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Start fehlgeschlagen')})])}
  async function stop(){if(child.exitCode==null){child.kill();await once(child,'exit')}}
@@ -76,6 +76,9 @@ test('Konten, Rechte, SQLite, Updates, Backup und Neustart',async t=>{
  await req('/api/login','POST',{email:'d@example.org',password:'x'.repeat(12)},'',401)
  for(const [code,state] of [['a'],['d','f'.repeat(64)]])assert.match((await discord(code,state)).headers.get('location'),/^\/#login=/)
  await req('/api/voice','POST',{text:'Hallo'},'',401)
+ await req('/api/ai','POST',{messages:[{role:'user',content:'Hi'}]},'',401)
+ await req('/api/ai','POST',{messages:[{role:'system',content:'Hi'}]},dsid,400)
+ assert.equal((await (await req('/api/ai','POST',{messages:[{role:'user',content:'Hi'}]},dsid)).json()).text,'Hallo')
  await req('/api/app/heartbeat','POST',{install:'kurz'},'',400)
  await req('/api/app/event','POST',{type:'boom'},'',400)
  await req('/api/app/heartbeat','POST',{install:'test-install-0001',email:'x@example.org'})

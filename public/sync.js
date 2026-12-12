@@ -48,6 +48,14 @@ function launch(data){
  if(started)return
  started=true;login=data;values=data.values||{};window.ayAccount=data.user
  gate.hidden=true;form.reset()
+ if(data.user)window.ayChatAI=async u=>{
+ // PrimAI ignoriert System-Rollen, darum stehen die Anweisungen in der letzten Nachricht
+ const messages=[...u.history.slice(0,-1).filter(b=>b.text!=='…').slice(-12).map(b=>({role:b.role==='user'?'user':'assistant',content:String(b.text).slice(0,12000)})),{role:'user',content:('[Anweisungen für diese Unterhaltung: '+u.system+']\n\n'+u.userText).slice(-12000)}]
+ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages}),signal:AbortSignal.timeout(95000)})
+ const x=await r.json()
+ if(!r.ok)throw Error(x.error)
+ return x.text
+ }
  if(data.user&&voiceOn)window.ayVoice=async text=>{
  const r=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,1500)}),signal:AbortSignal.timeout(25000)})
  if(!r.ok)throw Error('Stimme nicht verfügbar')
