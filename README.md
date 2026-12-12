@@ -41,7 +41,19 @@ curl -fsS https://ayvo.example.org/health
 
 Optional. Lege im [Discord Developer Portal](https://discord.com/developers/applications) eine Anwendung an. Trage unter OAuth2 als Redirect genau die eigene Adresse mit /api/discord/callback ein, lokal also http://localhost:3000/api/discord/callback. Setze DISCORD_CLIENT_ID und DISCORD_CLIENT_SECRET in .env und starte neu. Lokal ohne Compose die beiden Werte als Umgebungsvariablen vor npm start setzen. Ohne diese Werte bleibt der Knopf „Mit Discord anmelden“ ausgeblendet.
 
-Ayvo fragt die Berechtigungen identify und email ab. Ein neues Konto braucht eine bei Discord bestätigte E-Mail und beachtet REGISTRATION und INVITE_CODE. Den Einladungscode vor dem Klick auf den Discord Knopf unter „Konto erstellen“ eintragen. Gehört die E-Mail schon zu einem Passwortkonto, wird nichts verknüpft und die Anmeldung mit Passwort bleibt der Weg. Discord Konten haben kein Passwort und können das Passwort im Profil nicht ändern.
+Ayvo fragt die Berechtigungen identify und email ab. Ein neues Konto braucht eine bei Discord bestätigte E-Mail und beachtet REGISTRATION und INVITE_CODE. Ist INVITE_CODE gesetzt, fragt die App beim ersten Discord Login nach dem Code. Gehört die E-Mail schon zu einem Passwortkonto, wird nichts verknüpft und die Anmeldung mit Passwort bleibt der Weg. Discord Konten haben kein Passwort und können das Passwort im Profil nicht ändern.
+
+## Google Anmeldung und Gmail
+
+Optional. Lege in der Google Cloud Console eine OAuth Client-ID vom Typ Webanwendung an. Trage als autorisierte JavaScript-Quelle die eigene Adresse ein, etwa https://app.ayvo-home.eu, und als Weiterleitungs-URI https://app.ayvo-home.eu/api/google/callback. Lokal zusätzlich http://localhost:3000 und http://localhost:3000/api/google/callback. Setze GOOGLE_CLIENT_ID und GOOGLE_CLIENT_SECRET in .env. Dann erscheint „Mit Google anmelden“, und Gmail im Mail-Bereich nutzt diese Client-ID, ohne dass Nutzer eine eigene eintragen. Für die Anmeldung muss der Zustimmungsbildschirm veröffentlicht sein. Gmail-Zugriff für alle braucht zusätzlich die Prüfung durch Google, bis dahin nur für eingetragene Testnutzer.
+
+## Stimme für Ayvo Live
+
+Mit ELEVENLABS_API_KEY in .env spricht Ayvo Live angemeldeten Nutzern mit einer ElevenLabs-Stimme. Der Schlüssel bleibt auf dem Server. Standard ist die deutsche Stimme WC David, eine andere wählt ELEVENLABS_VOICE_ID. Pro Konto sind höchstens 15 Antworten je Minute möglich. Fällt ElevenLabs aus oder ist kein Schlüssel gesetzt, spricht die Browser-Stimme. Die Demo nutzt immer die Browser-Stimme.
+
+## Team-Panel
+
+Die App meldet Live-Nutzer, Fehler und KI-Antworten an das Team-Panel unter team.ayvo-home.eu. Die Meldungen laufen über /api/app auf dem eigenen Server, der nur erlaubte Felder weitergibt und den Schlüssel anhängt. Den APP_API_KEY vom Discord Manager in .env eintragen. Ohne Schlüssel wird nichts weitergeleitet. Der Schlüssel gehört nie in public oder ins Repository.
 
 ## Daten und Betrieb
 
