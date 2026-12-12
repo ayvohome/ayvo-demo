@@ -135,7 +135,7 @@ const server=http.createServer(async(req,res)=>{
  throttle('voice:'+u.id)
  if(!env.ELEVENLABS_API_KEY)fail(404,'Stimme nicht eingerichtet.')
  if(typeof text!=='string'||!text.trim()||text.length>1500)fail(400,'Text prüfen.')
- const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+(env.ELEVENLABS_VOICE_ID||'kaGxVtjLwllv1bi2GFag')+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':env.ELEVENLABS_API_KEY,'content-type':'application/json'},body:JSON.stringify({text,model_id:env.ELEVENLABS_MODEL||'eleven_flash_v2_5',language_code:'de'}),signal:AbortSignal.timeout(20000)})
+ const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+(env.ELEVENLABS_VOICE_ID||'cjVigY5qzO86Huf0OWal')+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':env.ELEVENLABS_API_KEY,'content-type':'application/json'},body:JSON.stringify({text,model_id:env.ELEVENLABS_MODEL||'eleven_flash_v2_5',language_code:'de'}),signal:AbortSignal.timeout(20000)})
  if(!r.ok){console.error('ElevenLabs',r.status);fail(502,'Stimme gerade nicht verfügbar.')}
  res.writeHead(200,{'Content-Type':'audio/mpeg'});return res.end(Buffer.from(await r.arrayBuffer()))
  }

@@ -49,7 +49,7 @@ Optional. Lege in der Google Cloud Console eine OAuth Client-ID vom Typ Webanwen
 
 ## Stimme für Ayvo Live
 
-Mit ELEVENLABS_API_KEY in .env spricht Ayvo Live angemeldeten Nutzern mit einer ElevenLabs-Stimme. Der Schlüssel bleibt auf dem Server. Standard ist die deutsche Stimme WC David, eine andere wählt ELEVENLABS_VOICE_ID. Pro Konto sind höchstens 15 Antworten je Minute möglich. Fällt ElevenLabs aus oder ist kein Schlüssel gesetzt, spricht die Browser-Stimme. Die Demo nutzt immer die Browser-Stimme.
+Mit ELEVENLABS_API_KEY in .env spricht Ayvo Live angemeldeten Nutzern mit einer ElevenLabs-Stimme. Der Schlüssel bleibt auf dem Server. Standard ist die Stimme Eric, eine andere wählt ELEVENLABS_VOICE_ID. Pro Konto sind höchstens 15 Antworten je Minute möglich. Fällt ElevenLabs aus oder ist kein Schlüssel gesetzt, spricht die Browser-Stimme. Die Demo nutzt immer die Browser-Stimme.
 
 ## Team-Panel
 
