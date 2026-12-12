@@ -167,5 +167,5 @@ const server=http.createServer(async(req,res)=>{
  fail(404,'Nicht gefunden')
  }catch(e){if(!e.status)console.error('Serverfehler',e.code||e.name);send({error:e.status?e.message:'Serverfehler'},e.status||500)}
 })
-server.listen(port,env.HOST||'127.0.0.1',()=>console.log('Ayvo '+release.version+' · '+origin))
+server.listen(port,env.HOST||'127.0.0.1',()=>console.log('Ayvo '+release.version+' · '+origin+' · lauscht auf '+(env.HOST||'127.0.0.1')+':'+port))
 process.on('SIGTERM',()=>server.close(()=>{db.close();process.exit()}))
